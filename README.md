@@ -4,7 +4,7 @@
 
 No fine-tuning. No external arithmetic tools. No custom decoding.
 
-[Code](https://github.com/SUAT-lhy/in-weights-alu-review) · [Checkpoint](https://huggingface.co/suat-lhy/in-weights-alu-27b-review) · [Test data](https://huggingface.co/datasets/suat-lhy/In-Weight-ALU-Bench) · [Quick start](#quick-start)
+[Code](https://github.com/SUAT-lhy/in-weights-alu-review) · [Checkpoint](https://huggingface.co/suat-lhy/in-weights-alu-27b-review) · [Test data](https://huggingface.co/datasets/suat-lhy/In-Weight-ALU-Bench) · [16 MB adapter](https://huggingface.co/suat-lhy/W-Chip-Qwen3.5-27B) · [Quick start](#quick-start)
 
 ## What changes when a language model can count bytes?
 
@@ -71,7 +71,7 @@ This schematic adapts the glass-transfer scenario from OrthoALU as Embodied Guar
 
 ## Quick start
 
-Private staging build. Sign in with a Hugging Face account that has access to both private repositories. Install a CUDA-enabled PyTorch build before installing dependencies.
+Private staging build. Sign in with a Hugging Face account that has access to the private repositories used below. Install a CUDA-enabled PyTorch build before installing dependencies.
 
 ```bash
 git clone https://github.com/SUAT-lhy/in-weights-alu-review.git
@@ -98,6 +98,31 @@ python eval.py --task all --jsonl results.jsonl
 **Measured setup.** One NVIDIA RTX PRO 6000 Blackwell Server Edition with 95.6 GiB of memory, PyTorch 2.12.1 and Transformers 5.25.1. The expanded checkpoint contains 47.70B parameters, approximately 95.4 GB in BF16. Single-request generation peaked at 89.3 GiB.
 
 **Protocol.** Use cached decoding and write the allocation block before the kernel. Buffer dimensions range from 0 to 999. Limits and balances range from 0 to 999,999. The host selects the declarations and generates the kernel body. The compiled arithmetic evaluates the emitted requests.
+
+## Run with the 16 MB W-Chip adapter
+
+[W-Chip for Qwen3.5-27B](https://huggingface.co/suat-lhy/W-Chip-Qwen3.5-27B) reuses an existing BF16 text model. The adapter supplies compiled weights in a single 16,086,274-byte file. It loads three prompt templates and applies the circuit in memory. The original checkpoint files stay unchanged.
+
+```bash
+python eval.py --chip
+python eval.py --chip --model /path/to/Qwen3.5-27B
+python eval.py --chip --task retry --limit 1
+```
+
+On a single GPU, local attachment took **0.206 s** after the base model was loaded. Resident allocation rose by **101 MiB** to 53.93 GB. Median throughput on a short prompt went from 13.03 to 10.77 tokens/s (three runs of 48 tokens, including prefill). [Timings](results/timings.json) · [Generated examples](results/smoke.jsonl) · [GPU check](results/cuda.json) · [Fixed-expression results](results/fixed.jsonl)
+
+## W-Chip results
+
+On an RTX PRO 6000, W-Chip reproduced all eight demo outputs from the expanded checkpoint, including the full CUDA matrix multiplication kernel. NVCC compiled the generated kernel and its GPU result matched the CPU reference within the test tolerance. Two additional requests covered M1 and the six-digit fixed scaffold. All ten passed.
+
+| Fixed expression | Exact answers |
+|:--|--:|
+| Signed comparison, M1 | 100/100 |
+| Signed comparison, M2 | 256/256 |
+| Decimal arithmetic | 412/412 |
+| **Total** | **768/768** |
+
+For this test, each request supplies the expression through the question mark. The model generates the answer greedily. We use left padding, batches of up to 16, a single prefill per batch and a fresh cache for every batch. Run `python fixed_eval.py` to reproduce the test. Use `--output PATH` to pick a new results file.
 
 ## Manuscript
 

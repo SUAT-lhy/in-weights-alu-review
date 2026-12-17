@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "suat-lhy/in-weights-alu-27b-review"
+CHIP = "suat-lhy/W-Chip-Qwen3.5-27B"
+BASE = "Qwen/Qwen3.5-27B"
 DATA = "suat-lhy/In-Weight-ALU-Bench"
 TASKS = ["allocation5", "allocation6", "retry", "cuda", "arithmetic", "m1", "m2",
          "long30", "long60", "long100", "forced5", "forced6"]
@@ -121,7 +123,8 @@ def protocol(tok, row):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--model", default=MODEL, help="Hub model ID or local checkpoint directory")
+    p.add_argument("--model", help="Hub ID or local weights (base model when using --chip)")
+    p.add_argument("--chip", nargs="?", const=CHIP, help="mount W-Chip from the Hub or a local folder")
     p.add_argument("--data", help="local dataset directory")
     p.add_argument("--task", choices=["demo", "shared-memory", "all"] + TASKS, default="demo")
     p.add_argument("--limit", type=int, help="first N examples per suite")
@@ -135,13 +138,25 @@ def main():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     if not torch.cuda.is_available():
-        p.error("A BF16 CUDA GPU is required. Measured peak for a single request: 89.3 GiB.")
+        p.error("A BF16 CUDA GPU is required.")
     tasks = {"all": TASKS, "shared-memory": TASKS[:2]}.get(args.task, [args.task])
     rows = [row for t in tasks for row in load_cases(t, args.data)[:(args.limit or (1 if t == "demo" else None))]]
+    args.model = args.model or (BASE if args.chip else MODEL)
     tok = AutoTokenizer.from_pretrained(args.model)
+    if args.chip:
+        from huggingface_hub import snapshot_download
+        folder = Path(args.chip)
+        if not folder.is_dir():
+            folder = Path(snapshot_download(args.chip, allow_patterns=["W-Chip.safetensors", "*.jinja"]))
+        tok.chat_template = {k: (folder / (k + ".jinja")).read_text(encoding="utf8")
+                             for k in ["default", "alu", "alu_m1"]}
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16,
                                                  device_map="cuda", use_kernels=False).eval()
     model.requires_grad_(False)
+    if args.chip:
+        from w_chip import mount
+        torch.set_num_threads(min(4, torch.get_num_threads()))
+        mount(model, folder / "W-Chip.safetensors")
     counts = {}
     with torch.inference_mode():
         for row in rows:
