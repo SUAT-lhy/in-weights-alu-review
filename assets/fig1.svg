@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="592" viewBox="0 0 1200 592">
+<rect x="0" y="0" width="1200" height="592" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="18" y="37.52" text-anchor="start" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#102D46">A    One checkpoint, two residual subspaces</text>
+<text x="1180" y="36.16" text-anchor="end" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#496278">64 layers   /   6,656 coordinates</text>
+<polyline points="16,58 1184,58" fill="none" stroke="#BDD0DD" stroke-width="2" stroke-dasharray="none"/>
+<rect x="20" y="200" width="185" height="103" rx="7" fill="#E9F3FF" stroke="#145EAA" stroke-width="2"/>
+<text x="112.5" y="245.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#145EAA">Token input</text>
+<text x="112.5" y="276.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">type, digits, ?</text>
+<rect x="254" y="86" width="700" height="335" rx="14" fill="#FFFFFF" stroke="#BDD0DD" stroke-width="2"/>
+<text x="604" y="124.84" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#102D46">Qwen3.5-27B  +  compiled arithmetic</text>
+<rect x="279" y="148" width="650" height="87" rx="7" fill="#E9F3FF" stroke="#145EAA" stroke-width="2"/>
+<text x="604.0" y="185.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#145EAA">Frozen language path   ·   5,120</text>
+<text x="604.0" y="216.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">Embeddings, attention, GDN and MLP projections</text>
+<text x="604" y="268.48" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="400" fill="#496278">Shared RMSNorm denominator   /   compensated gain</text>
+<rect x="278" y="293" width="194" height="83" rx="7" fill="#FFF2E5" stroke="#AD4B10" stroke-width="2"/>
+<text x="375.0" y="328.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#AD4B10">Read digits</text>
+<text x="375.0" y="359.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">GDN latches</text>
+<polyline points="475,334 504,334" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="495.2725549235425,329.11822753117093 504,334 495.2725549235425,338.88177246882907" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<rect x="507" y="293" width="194" height="83" rx="7" fill="#FFF2E5" stroke="#AD4B10" stroke-width="2"/>
+<text x="604.0" y="327.7234990387256" text-anchor="middle" font-family="Arial,sans-serif" font-size="24.18676187860478" font-weight="700" fill="#AD4B10">Multiply &amp; sum</text>
+<text x="604.0" y="359.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">SiLU MLPs</text>
+<polyline points="704,334 733,334" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="724.2725549235424,329.11822753117093 733,334 724.2725549235424,338.88177246882907" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<rect x="736" y="293" width="194" height="83" rx="7" fill="#FFF2E5" stroke="#AD4B10" stroke-width="2"/>
+<text x="833.0" y="328.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#AD4B10">Compare</text>
+<text x="833.0" y="359.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">47-bit result</text>
+<text x="604" y="405.16" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#AD4B10">Orthogonal arithmetic path   ·   1,536</text>
+<rect x="1002" y="199" width="177" height="105" rx="7" fill="#DFF6EC" stroke="#007456" stroke-width="2"/>
+<text x="1090.5" y="245.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#007456">LM head</text>
+<text x="1090.5" y="276.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">next token</text>
+<polyline points="205,251 229,251 229,191 276,191" fill="none" stroke="#145EAA" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="267.2725549235425,186.11822753117093 276,191 267.2725549235425,195.88177246882907" fill="none" stroke="#145EAA" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="931,191 978,191 978,251 999,251" fill="none" stroke="#145EAA" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="990.2725549235424,246.11822753117093 999,251 990.2725549235424,255.88177246882907" fill="none" stroke="#145EAA" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="205,251 229,251 229,334 276,334" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="267.2725549235425,329.11822753117093 276,334 267.2725549235425,338.88177246882907" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="931,334 978,334 978,251 999,251" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="990.2725549235424,246.11822753117093 999,251 990.2725549235424,255.88177246882907" fill="none" stroke="#AD4B10" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="1090,305 1090,462 110,462 110,305" fill="none" stroke="#007456" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="105.11822753117093,313.7274450764575 110,305 114.88177246882907,313.7274450764575" fill="none" stroke="#007456" stroke-width="3" stroke-dasharray="none"/>
+<rect x="385" y="439" width="430" height="45" rx="7" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="600" y="468.82" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#007456">Next step reads the emitted token</text>
+<polyline points="16,496 1184,496" fill="none" stroke="#BDD0DD" stroke-width="2" stroke-dasharray="none"/>
+<text x="18" y="549.84" text-anchor="start" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#102D46">B    Stencil</text>
+<text x="211" y="550.18" text-anchor="start" font-family="Consolas,monospace" font-size="27" font-weight="400" fill="#145EAA">smem(float, halo, 64, 128, = ?</text>
+<text x="680" y="550.18" text-anchor="start" font-family="Consolas,monospace" font-size="27" font-weight="400" fill="#007456">16344, ok</text>
+<text x="834" y="550.18" text-anchor="start" font-family="Consolas,monospace" font-size="27" font-weight="400" fill="#145EAA">)</text>
+<polyline points="866,541 914,541" fill="none" stroke="#007456" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="905.2725549235424,536.1182275311709 914,541 905.2725549235424,545.8817724688291" fill="none" stroke="#007456" stroke-width="3" stroke-dasharray="none"/>
+<text x="1053" y="549.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#145EAA">Write kernel body</text>
+<text x="438" y="581.8" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400" fill="#145EAA">host-generated prefix</text>
+<text x="750" y="581.8" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400" fill="#007456">ALU output</text>
+</svg>
