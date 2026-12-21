@@ -12,17 +12,16 @@ A CUDA kernel has 99,999 bytes available. How much is left after declaring `shor
 
 ## Quick start
 
-Use a Linux environment with BF16 support and enough GPU memory for the full text model, cache and workspace. We measured 50.73 GiB peak allocation in the short-prompt test on one RTX PRO 6000 Blackwell Server Edition. The review repositories require access on GitHub and Hugging Face.
+Use a Linux environment with BF16 support and enough GPU memory for the full text model, cache and workspace. We measured 50.73 GiB peak allocation in the short-prompt test on one RTX PRO 6000 Blackwell Server Edition.
 
 ```bash
 git clone https://github.com/SUAT-lhy/in-weights-alu-review.git
 cd in-weights-alu-review
 python -m pip install -r requirements.txt
-hf auth login
 python eval.py
 ```
 
-The first run loads [Qwen3.5-27B](https://huggingface.co/Qwen/Qwen3.5-27B), retrieves the circuit and three templates from the private model repository, and runs the first bundled example. The original files stay unchanged. For an installed host, use `python eval.py --model /path/to/Qwen3.5-27B`.
+The first run loads [Qwen3.5-27B](https://huggingface.co/Qwen/Qwen3.5-27B), retrieves the circuit and three templates from the model repository, and runs the first bundled example. The original files stay unchanged. For an installed host, use `python eval.py --model /path/to/Qwen3.5-27B`.
 
 ```text
 smem_limit(x, x, x, x, x, = 99999, ok)
