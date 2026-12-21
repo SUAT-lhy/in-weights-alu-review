@@ -1,129 +1,131 @@
 # In-Weight ALU
 
-**Exact arithmetic, compiled directly into LLM weights.**
+**A 16.09 MB arithmetic circuit for the frozen Qwen3.5-27B text model.**
 
-No fine-tuning. No external arithmetic tools. No custom decoding.
+[Paper](paper.pdf) · [W-Chip weights](https://huggingface.co/suat-lhy/W-Chip-Qwen3.5-27B) · [Benchmark](https://huggingface.co/datasets/suat-lhy/In-Weight-ALU-Bench) · [Quick start](#quick-start) · [Measurements](#measurements)
 
-[Code](https://github.com/SUAT-lhy/in-weights-alu-review) · [Checkpoint](https://huggingface.co/suat-lhy/in-weights-alu-27b-review) · [Test data](https://huggingface.co/datasets/suat-lhy/In-Weight-ALU-Bench) · [16 MB adapter](https://huggingface.co/suat-lhy/W-Chip-Qwen3.5-27B) · [Quick start](#quick-start)
+A CUDA kernel has 99,999 bytes available. How much is left after declaring `short hist[2][128]`? Each element uses two bytes. The base model reported **99,743**. With W-Chip attached, it generated **99,487**, the exact balance, in one call to `model.generate()`.
 
-## What changes when a language model can count bytes?
+![A 512-byte allocation, the base model's answer, and how thinking, a client script and W-Chip get the correct balance](assets/comparison.gif)
 
-Give Qwen3.5-27B a budget of 99,999 bytes and ask it to allocate `short hist[2][128]`. Each element takes two bytes. That leaves **99,487 bytes**. In this recorded example, the base model reported 99,743. The expanded model returned the exact balance in the same 50 generated tokens.
-
-![Four ways to calculate the remaining bytes](assets/comparison.gif)
-
-[Watch with playback controls](assets/comparison.mp4) · 22 seconds · Recorded outputs, illustrative timing
-
-## Evaluation
-
-The five-digit allocation benchmark scores a request as correct when every arithmetic field the model writes is correct. We also check that the generated declarations fit the budget and compare the complete text with a reference.
-
-| Method | All fields correct | Mean tokens | Seconds per request |
-|:--|--:|--:|--:|
-| Qwen3.5-27B | 6/100 | 193.9 | 13.1 |
-| Compiler feedback, up to five rounds | 8/100 | 948.7 | 65.5 |
-| Thinking mode | 20/20 | 3,610.5 | 236.1 |
-| In-process script | 100/100 | 185.1 | 12.0 |
-| Round-trip script | 100/100 | 186.1 | 11.3 |
-| **In-Weight ALU** | **100/100** | **186.1** | **15.6** |
-
-All timings are local, single-request measurements. The round-trip script ran on the same machine with no added network delay. Thinking mode used a 20-request subset. In the five-digit suite, the expanded model matched 99 complete texts and omitted one line in the remaining request.
-
-## How it works
-
-We keep the host projections frozen and widen the residual stream from 5,120 to 6,656 coordinates. The added 1,536 coordinates carry numbers and control signals. The host writes a declaration. Gated DeltaNet registers capture its operands. Native MLPs multiply, add and compare. The language-model head emits the balance and decision. The host reads the result on the next decoding steps.
-
-![Two residual paths and the token feedback loop](assets/fig1.svg)
-
-The arithmetic runs inside the model. A single cached `generate()` call can produce a complete program. The engine uses ordinary autoregressive decoding.
-
-## A CUDA kernel that fits
-
-A stencil kernel needs a coefficient table and a tile. The coefficients use 40 of 49,152 bytes. The model reduces the tile from 256 rows to 128, then 64. The final tile uses 32,768 bytes and leaves **16,344 bytes**.
-
-![The model halves the tile until it fits](assets/cuda.gif)
-
-[Watch with playback controls](assets/cuda.mp4) · 17 seconds · Recorded allocation trace
-
-After generation, fixed macros expand accepted declarations. NVCC compiles the kernel, and the test compares its GPU output with a CPU reference. All four variants of each kernel passed.
-
-| Test | Result |
-|:--|:--|
-| Free-form allocations, five- and six-digit limits | 200/200 with correct fields and passing GCC budget assertions |
-| Adaptive resizing | 60/60 required retries and 40/40 controls matched the reference |
-| Fixed-format arithmetic | 11,988/11,988 emitted tokens across 1,806 lines |
-| Matrix multiplication, stencil and reduction | 12/12 kernels compiled and passed GPU checks |
-| Four-beam decoding | 50/50 requests |
-| Four sampled candidates | 200/200 sequences per task for allocation and retry |
-| Silent inputs | 240/240 matched the expanded circuit-off control, maximum logit difference 0.0 |
-
-At batch size four, a 30-line request took 16.5 seconds of amortized generation time, compared with 18.46 seconds for the local round-trip script. A 100-line program still takes one model call. The line-by-line protocol requires 101.
-
-## A related application: moving a part past glass
-
-A gripper can stay inside its workspace and still hit a glass. During sideways motion, a guard can enforce a minimum height for the carried part. After it clears the glass, the gripper lowers the part onto the target.
-
-![A low transfer path and a guarded path crossing above the glass](assets/guard.gif)
-
-[Watch with playback controls](assets/guard.mp4) · 15 seconds · Application illustration
-
-This schematic adapts the glass-transfer scenario from OrthoALU as Embodied Guard. It illustrates a related use of in-weight arithmetic. The results above measure the Qwen3.5-27B CUDA checkpoint.
+[Play the comparison](assets/comparison.mp4) · 22 s · Recorded responses with illustrative playback timing
 
 ## Quick start
 
-Private staging build. Sign in with a Hugging Face account that has access to the private repositories used below. Install a CUDA-enabled PyTorch build before installing dependencies.
+Use a Linux environment with BF16 support and enough GPU memory for the full text model, cache and workspace. We measured 50.73 GiB peak allocation in the short-prompt test on one RTX PRO 6000 Blackwell Server Edition. The review repositories require access on GitHub and Hugging Face.
 
 ```bash
 git clone https://github.com/SUAT-lhy/in-weights-alu-review.git
 cd in-weights-alu-review
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 hf auth login
 python eval.py
 ```
 
-The demo loads the full model and generates the first allocation case. Allow at least 96 GB of free disk space for the checkpoint and additional space for caches. Use `--model PATH` to load a local checkpoint and `--data PATH` for local suites.
+The first run loads [Qwen3.5-27B](https://huggingface.co/Qwen/Qwen3.5-27B), retrieves the circuit and three templates from the private model repository, and runs the first bundled example. The original files stay unchanged. For an installed host, use `python eval.py --model /path/to/Qwen3.5-27B`.
 
-```bash
-python eval.py --task shared-memory
-python eval.py --task retry
-python eval.py --task cuda --limit 1
-python eval.py --task arithmetic --limit 5
-python eval.py --task all --jsonl results.jsonl
+```text
+smem_limit(x, x, x, x, x, = 99999, ok)
+smem(short, hist, 2, 128, = ? 99487, ok)
 ```
 
-**Free generation.** Allocation, retry, long programs and CUDA use ordinary cached greedy generation. The script prints the raw model response before scoring. For CUDA, exact match applies to the allocation block. GPU validation is a separate opt-in step. In an isolated disposable CUDA environment, use `--task cuda --run-cuda` to compile and run generated C++ with the bundled test harness. This executes generated code. The default command never compiles or executes it.
+To inspect the recorded results on a laptop, run **`python verify_results.py`**. It requires only the Python standard library. For an optional CPU functional check, use `python eval.py --device cpu` on a machine with sufficient RAM for the full BF16 host.
 
-**Fixed inputs.** The arithmetic, M1 and M2 protocols constrain the input expression and leave the answer free. The forced-format suites constrain the declaration scaffold and leave all balance and verdict fields free. These protocols use the built-in Transformers prefix constraint. The all-task run covers the 12 generation suites. Silent inputs and historical next-token controls are separate diagnostic data.
+## How the circuit fits into the model
 
-**Measured setup.** One NVIDIA RTX PRO 6000 Blackwell Server Edition with 95.6 GiB of memory, PyTorch 2.12.1 and Transformers 5.25.1. The expanded checkpoint contains 47.70B parameters, approximately 95.4 GB in BF16. Single-request generation peaked at 89.3 GiB.
+![Frozen host and arithmetic channels share the residual stream, with a sparse write to the output logits](assets/fig1.png)
 
-**Protocol.** Use cached decoding and write the allocation block before the kernel. Buffer dimensions range from 0 to 999. Limits and balances range from 0 to 999,999. The host selects the declarations and generates the kernel body. The compiled arithmetic evaluates the emitted requests.
+The compiler assigns registers and arithmetic operations to 1,536 additional coordinates alongside the original 5,120. W-Chip stores the live coefficients, indices, corrected normalization vectors and control-token embeddings. The loader builds compact projections in memory. Each emitted verdict returns through the token stream, so the model can act on the balance it just calculated.
 
-## Run with the 16 MB W-Chip adapter
+[Orthogonal projections](assets/fig2.png) · [Register pipeline](assets/fig3.png) · [Steering interventions](assets/fig4.png) · [Stencil trace](assets/fig5.png)
 
-[W-Chip for Qwen3.5-27B](https://huggingface.co/suat-lhy/W-Chip-Qwen3.5-27B) reuses an existing BF16 text model. The adapter supplies compiled weights in a single 16,086,274-byte file. It loads three prompt templates and applies the circuit in memory. The original checkpoint files stay unchanged.
+## When the first tile is too large
+
+A five-point stencil reserves 40 bytes for coefficients, leaving 49,112 bytes. A 256-row tile needs 131,072 bytes. The model halves the row count twice, accepts a 64-row tile and continues writing the kernel with **16,344 bytes left**.
+
+![The stencil tile shrinks from 256 to 128 to 64 rows before compilation and GPU validation](assets/cuda.gif)
+
+[Play the stencil example](assets/cuda.mp4) · 17 s · All 12 kernel variants compiled with NVCC and passed the numerical checks on GPU.
+
+## Measurements
+
+The five-digit benchmark counts a request as correct when **every emitted balance and decision** is correct. One hundred requests were tested per method, with 20 for thinking mode. Time includes prompt prefill. Each method uses its own execution path.
+
+| Method | Correct requests | Mean seconds per request |
+|:--|--:|--:|
+| Qwen3.5-27B, direct | 6/100 | 13.1 |
+| Compiler feedback, up to five rounds | 8/100 | 65.5 |
+| Thinking mode | 20/20 | 236.1 |
+| In-process script | 100/100 | 12.0 |
+| Local round-trip script | 100/100 | 11.28 |
+| **In-Weight ALU with W-Chip** | **100/100** | **9.17** |
+
+### Correctness
+
+| Task | Recorded outcome |
+|:--|:--|
+| Free generation, five and six digits | **200/200** field checks and GCC budget assertions, **199/200** full texts |
+| Fixed declaration scaffold | **11,988/11,988** generated field tokens across 1,806 lines in 200 programs |
+| Adaptive allocation | **100/100** full texts, including 60 retries and 40 direct fits |
+| CUDA generation | **12/12** exact allocation blocks, compiled and numerically correct |
+| Arithmetic | **100/100** two-factor and **256/256** four-factor comparisons, **412/412** decimal answers |
+| Silent controls | **240/240** final-position logit vectors identical with the arithmetic outputs enabled or suppressed |
+| Legacy regression | **698/698** register and flag checks, **695/698** archived next-token predictions matched |
+
+One five-digit response omitted one of 16 declarations. The 15 emitted lines all had correct balances and decisions. With visible verdicts the model corrected **60/60** oversize allocations. Replacing rejection tokens with acceptance tokens reduced this to **0/60**.
+
+### Generation time by batch size
+
+Seconds per request equal total synchronized generation time divided by the number of requests. The round-trip script ran locally. B denotes batch size.
+
+| Workload | Requests | Local round trip | W-Chip |
+|:--|--:|--:|--:|
+| Allocation, B1 | 100 | 11.28 | 9.17 |
+| Allocation, B4 | 100 | — | 4.09 |
+| Allocation, B8, paired | 96 | 3.72 | 3.04 |
+| Allocation, B8, including final batch of four | 100 | — | 3.15 |
+| Retry, B1 / B4 / B8 | 100 each | — | 7.85 / 3.04 / 1.89 |
+| 30 lines, B1 | 20 | 46.1 | 34.98 |
+| 30 lines, B4 | 20 | 18.46 | **11.14** |
+| 60 lines, B4 | 8 | — | 23.23 |
+| 100 lines, B4 | 8 | — | 37.97 |
+
+At B4 the time per 30-line request fell by **39.6%**. All 20 passed field and compilation checks, with 19 exact texts and one omitted declaration. The 60- and 100-line tests each matched 8/8 full texts. Four-beam search matched 50/50 allocation prompts. For sampling, each of 50 prompts per task produced four matching continuations on both allocation and retry.
+
+### Storage and inference cost
+
+The host contains 26.896 billion text-model parameters, equivalent to 53.79 GB in BF16. The extra **16,086,274 bytes** are about **0.030%** of that volume. Median local attachment took **0.166 s** after loading the base. Six warm-up tokens including graph capture took **0.527 s**. Additional resident allocation after warm-up was **174.35 MiB**.
+
+| Execution | Tokens/s including prefill | Fixed-input decode, ms/step | PyTorch dispatches/step |
+|:--|--:|--:|--:|
+| Default host | 14.27 | 81.17 | 7,492 |
+| Host with CUDA Graph replay | 20.18 | 46.33 | 1,780 |
+| **Host with W-Chip and replay** | **19.56** | **47.45** | **1,837** |
+
+Throughput rose **37.0%** over the default host. With graph replay on both configurations the circuit cost **3.1%** in throughput. The first column uses the median of four generations with a 303-token prompt and 48 generated tokens. The second uses three runs of 48 identical input tokens after prefill. See [timings](results/runtime.json) and Section 5.5 of the paper.
+
+## Reproduce the results
 
 ```bash
-python eval.py --chip
-python eval.py --chip --model /path/to/Qwen3.5-27B
-python eval.py --chip --task retry --limit 1
+python eval.py --task shared-memory --gcc --jsonl allocations.jsonl
+python eval.py --task retry --limit 5
+python fixed_eval.py --output answers.jsonl
+python batch_eval.py --task allocation5 --batch 8 --gcc --output allocation-b8.jsonl
+python batch_eval.py --task long30 --batch 4 --gcc --output long30-b4.jsonl
+python batch_eval.py --task allocation5 --search beam --limit 50 --output beam.jsonl
+python batch_eval.py --task retry --search sample --limit 50 --output samples.jsonl
 ```
 
-On a single GPU, local attachment took **0.206 s** after the base model was loaded. Resident allocation rose by **101 MiB** to 53.93 GB. Median throughput on a short prompt went from 13.03 to 10.77 tokens/s (three runs of 48 tokens, including prefill). [Timings](results/timings.json) · [Generated examples](results/smoke.jsonl) · [GPU check](results/cuda.json) · [Fixed-expression results](results/fixed.jsonl)
+Use a fresh output path for each run. With local downloads, supply `--chip /path/to/chip` and `--data /path/to/benchmark` where the latter contains `data/*.jsonl`. The batch runner uses the reference length for the generation cap. Free generation selects its own tokens. The fixed-expression suite supplies each expression up to the answer. Fixed-format tests supply the declaration scaffold.
 
-## W-Chip results
+`python eval.py --task cuda` scores allocation blocks and checks the presence of the kernel. Compiling and executing generated CUDA is opt-in. Use `--run-cuda` only in an isolated, disposable GPU environment with NVCC. For serial inference, call `model.remove_chip()` before saving or moving a mounted model.
 
-On an RTX PRO 6000, W-Chip reproduced all eight demo outputs from the expanded checkpoint, including the full CUDA matrix multiplication kernel. NVCC compiled the generated kernel and its GPU result matched the CPU reference within the test tolerance. Two additional requests covered M1 and the six-digit fixed scaffold. All ten passed.
+[Experiment index](results/README.md) · [Scores](results/summary.json) · [Baseline timings](results/baselines.json) · [Recorded outputs](results/observations.zip)
 
-| Fixed expression | Exact answers |
-|:--|--:|
-| Signed comparison, M1 | 100/100 |
-| Signed comparison, M2 | 256/256 |
-| Decimal arithmetic | 412/412 |
-| **Total** | **768/768** |
+## Application idea · Embodied safety
 
-For this test, each request supplies the expression through the question mark. The model generates the answer greedily. We use left padding, batches of up to 16, a single prefill per batch and a fresh cache for every batch. Run `python fixed_eval.py` to reproduce the test. Use `--output PATH` to pick a new results file.
+A gripper can stay within reach and still hit a glass. A height check can hold lateral motion until the part clears the rim. The gripper can then cross and lower the part onto the target.
 
-## Manuscript
+![A gantry tests reach alone on the left and reach plus vertical clearance on the right](assets/guard.gif)
 
-Compiling Exact Arithmetic Logic Units into Frozen Large Language Models: A Fidelity-Preserving In-Weight Coprocessor via Orthogonal Subspace Expansion. Private review draft.
+[Play the illustration](assets/guard.mp4) · 15 s · Concept illustration inspired by [OrthoALU as Embodied Guard](https://github.com/SUAT-lhy/OrthoALUasEmbodiedGuard). The measurements above cover the arithmetic and CUDA experiments.

@@ -1,4 +1,4 @@
-"""Evaluate a compiled checkpoint. The default demo uses an unmodified generate() call."""
+"""Evaluate the W-Chip sparse circuit on a BF16 Qwen3.5-27B host. The default demo uses an unmodified generate() call."""
 import argparse
 import json
 import re
@@ -9,7 +9,6 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MODEL = "suat-lhy/in-weights-alu-27b-review"
 CHIP = "suat-lhy/W-Chip-Qwen3.5-27B"
 BASE = "Qwen/Qwen3.5-27B"
 DATA = "suat-lhy/In-Weight-ALU-Bench"
@@ -124,54 +123,70 @@ def protocol(tok, row):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", help="Hub ID or local weights (base model when using --chip)")
-    p.add_argument("--chip", nargs="?", const=CHIP, help="mount W-Chip from the Hub or a local folder")
+    p.add_argument("--chip", nargs="?", const=CHIP, default=CHIP, help="mount W-Chip from the Hub or a local folder")
     p.add_argument("--data", help="local dataset directory")
     p.add_argument("--task", choices=["demo", "shared-memory", "all"] + TASKS, default="demo")
     p.add_argument("--limit", type=int, help="first N examples per suite")
     p.add_argument("--jsonl", type=Path)
     p.add_argument("--run-cuda", action="store_true", help="compile and execute generated code in a trusted, isolated environment")
+    p.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
+    p.add_argument("--gcc", action="store_true", help="check generated allocation blocks with GCC")
     args = p.parse_args()
+    if args.gcc and not shutil.which("gcc"):
+        p.error("GCC is required for --gcc")
+    if not args.chip:
+        p.error("Provide a chip folder or Hub ID")
     if args.limit is not None and args.limit < 1:
         p.error("--limit must be positive")
     if args.run_cuda and not shutil.which("nvcc"):
         p.error("NVCC is required for --run-cuda")
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    if not torch.cuda.is_available():
+    if args.device == "cuda" and not torch.cuda.is_available():
         p.error("A BF16 CUDA GPU is required.")
     tasks = {"all": TASKS, "shared-memory": TASKS[:2]}.get(args.task, [args.task])
     rows = [row for t in tasks for row in load_cases(t, args.data)[:(args.limit or (1 if t == "demo" else None))]]
-    args.model = args.model or (BASE if args.chip else MODEL)
+    torch.set_num_threads(4 if args.device == "cuda" else 8)
+    args.model = args.model or BASE
     tok = AutoTokenizer.from_pretrained(args.model)
     if args.chip:
-        from huggingface_hub import snapshot_download
+        from huggingface_hub import hf_hub_download
         folder = Path(args.chip)
         if not folder.is_dir():
-            folder = Path(snapshot_download(args.chip, allow_patterns=["W-Chip.safetensors", "*.jinja"]))
+            for name in ("W-Chip.safetensors", "default.jinja", "alu.jinja", "alu_m1.jinja"):
+                folder = Path(hf_hub_download(args.chip, name)).parent
         tok.chat_template = {k: (folder / (k + ".jinja")).read_text(encoding="utf8")
                              for k in ["default", "alu", "alu_m1"]}
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16,
-                                                 device_map="cuda", use_kernels=False).eval()
+                                                 device_map=args.device, use_kernels=False).eval()
     model.requires_grad_(False)
     if args.chip:
         from w_chip import mount
-        torch.set_num_threads(min(4, torch.get_num_threads()))
-        mount(model, folder / "W-Chip.safetensors")
+        torch.set_num_threads(min(4 if args.device == "cuda" else 8, torch.get_num_threads()))
+        mount(model, folder / "W-Chip.safetensors", batches=(1,4,8,16))
     counts = {}
     with torch.inference_mode():
         for row in rows:
             batch, opts, skip = protocol(tok, row)
-            batch = batch.to("cuda")
+            batch = batch.to(args.device)
+            if args.device == "cuda":
+                torch.cuda.synchronize()
             start = time.perf_counter()
             seq = model.generate(**batch, **opts, do_sample=False, use_cache=True,
                                  eos_token_id=[tok.eos_token_id, tok.convert_tokens_to_ids("<|im_end|>")],
                                  pad_token_id=tok.eos_token_id)
-            ids = seq[0, batch.input_ids.shape[1]:].tolist()
+            if args.device == "cuda":
+                torch.cuda.synchronize()
             seconds = round(time.perf_counter()-start, 3)
+            ids = seq[0, batch.input_ids.shape[1]:].tolist()
+            tokens = sum(x not in (tok.pad_token_id, tok.eos_token_id, tok.convert_tokens_to_ids("<|im_end|>")) for x in ids)
             text = tok.decode(ids[skip:], skip_special_tokens=True)
             print(row["id"], row["user"], "\n", row["prefix"] + text, sep="", flush=True)
             metrics = score(row, text, args.run_cuda)
-            print(metrics, seconds, "s", len(ids), "tokens", flush=True)
+            if args.gcc and not row["kernel"] and not row["prefix"]:
+                from budget_check import compile_ok
+                metrics["gcc"] = metrics["fields_correct"] and compile_ok(text)[0]
+            print(metrics, seconds, "s", tokens, "tokens", flush=True)
             group = counts.setdefault(row["task"], {"requests": 0})
             group["requests"] += 1
             for k,v in metrics.items():
@@ -179,8 +194,9 @@ def main():
                     group[k] = group.get(k,0) + int(v)
             if args.jsonl:
                 with args.jsonl.open("a", encoding="utf8") as f:
-                    f.write(json.dumps(dict(id=row["id"], generated=text, tokens=len(ids),
+                    f.write(json.dumps(dict(id=row["id"], generated=text, tokens=tokens,
                                             seconds=seconds, **metrics), ensure_ascii=False)+"\n")
+    model.remove_chip()
     print(json.dumps(counts, indent=2))
 
 

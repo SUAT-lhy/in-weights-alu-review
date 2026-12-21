@@ -1,0 +1,280 @@
+{
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch": "2.12.1+cu130",
+  "transformers": "5.25.1",
+  "new_tokens": 48,
+  "warm_tokens": 6,
+  "prefill_tokens": 303,
+  "runs": [
+    {
+      "cycle": 0,
+      "mode": "stock",
+      "mount_s": 5.807727575302124e-06,
+      "warm_s": 0.4534979537129402,
+      "seconds": 3.302637305110693,
+      "tps": 14.533839342794925,
+      "resident_delta": 0,
+      "peak_bytes": 54219653632,
+      "captures": 0,
+      "replays": 0,
+      "after_delta": 0
+    },
+    {
+      "cycle": 0,
+      "mode": "stock_graph",
+      "mount_s": 0.0004976056516170502,
+      "warm_s": 0.49420466646552086,
+      "seconds": 2.379145346581936,
+      "tps": 20.175312142640006,
+      "resident_delta": 38735872,
+      "peak_bytes": 54258749952,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 0
+    },
+    {
+      "cycle": 0,
+      "mode": "v2",
+      "mount_s": 0.14324167370796204,
+      "warm_s": 0.5087581612169743,
+      "seconds": 2.457670144736767,
+      "tps": 19.53069255562818,
+      "resident_delta": 182816768,
+      "peak_bytes": 54419673600,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 33554432
+    },
+    {
+      "cycle": 1,
+      "mode": "v2",
+      "mount_s": 0.19179191067814827,
+      "warm_s": 0.5454063154757023,
+      "seconds": 2.4477930441498756,
+      "tps": 19.609500939925464,
+      "resident_delta": 182816768,
+      "peak_bytes": 54453228032,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 33554432
+    },
+    {
+      "cycle": 1,
+      "mode": "stock",
+      "mount_s": 7.878988981246948e-06,
+      "warm_s": 0.4733492136001587,
+      "seconds": 3.3838647231459618,
+      "tps": 14.184964213159988,
+      "resident_delta": 0,
+      "peak_bytes": 54286934528,
+      "captures": 0,
+      "replays": 0,
+      "after_delta": 0
+    },
+    {
+      "cycle": 1,
+      "mode": "stock_graph",
+      "mount_s": 0.000413406640291214,
+      "warm_s": 0.5394232012331486,
+      "seconds": 2.38090793043375,
+      "tps": 20.160376378458043,
+      "resident_delta": 38735872,
+      "peak_bytes": 54326473216,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 0
+    },
+    {
+      "cycle": 2,
+      "mode": "v2",
+      "mount_s": 0.18834112584590912,
+      "warm_s": 0.5473057813942432,
+      "seconds": 2.451379306614399,
+      "tps": 19.58081308367281,
+      "resident_delta": 182816768,
+      "peak_bytes": 54486782464,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 33554432
+    },
+    {
+      "cycle": 2,
+      "mode": "stock_graph",
+      "mount_s": 0.0003443695604801178,
+      "warm_s": 0.49409791454672813,
+      "seconds": 2.3708229437470436,
+      "tps": 20.246134417839254,
+      "resident_delta": 38735872,
+      "peak_bytes": 54360027648,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 0
+    },
+    {
+      "cycle": 2,
+      "mode": "stock",
+      "mount_s": 8.299946784973145e-06,
+      "warm_s": 0.5433484725654125,
+      "seconds": 3.3421510718762875,
+      "tps": 14.362007870892786,
+      "resident_delta": 0,
+      "peak_bytes": 54320488960,
+      "captures": 0,
+      "replays": 0,
+      "after_delta": 0
+    },
+    {
+      "cycle": 3,
+      "mode": "stock_graph",
+      "mount_s": 0.00036280974745750427,
+      "warm_s": 0.49842384830117226,
+      "seconds": 2.3780785351991653,
+      "tps": 20.18436283307186,
+      "resident_delta": 38735872,
+      "peak_bytes": 54360027648,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 0
+    },
+    {
+      "cycle": 3,
+      "mode": "stock",
+      "mount_s": 8.638948202133179e-06,
+      "warm_s": 0.49789927527308464,
+      "seconds": 3.453106075525284,
+      "tps": 13.900528669018161,
+      "resident_delta": 0,
+      "peak_bytes": 54320488960,
+      "captures": 0,
+      "replays": 0,
+      "after_delta": 0
+    },
+    {
+      "cycle": 3,
+      "mode": "v2",
+      "mount_s": 0.14028653502464294,
+      "warm_s": 0.5067156627774239,
+      "seconds": 2.4626997858285904,
+      "tps": 19.490804472478608,
+      "resident_delta": 182816768,
+      "peak_bytes": 54520336896,
+      "captures": 64,
+      "replays": 3264,
+      "after_delta": 33554432
+    }
+  ],
+  "median_tps": {
+    "stock": 14.273486042026388,
+    "v2": 19.555752819650493,
+    "stock_graph": 20.179837487855934
+  },
+  "names": {
+    "stock": "default host",
+    "stock_graph": "graph host",
+    "v2": "W-Chip with graph replay"
+  },
+  "trace": {
+    "stock": {
+      "prefill_decode_ms": [
+        [
+          169.97699812054634,
+          81.16581694533427
+        ],
+        [
+          206.84954524040222,
+          75.59111023632188
+        ],
+        [
+          171.28069698810577,
+          87.66538098764916
+        ]
+      ],
+      "median_step_ms": 81.16581694533427,
+      "operations": 7492
+    },
+    "stock_graph": {
+      "prefill_decode_ms": [
+        [
+          198.02045449614525,
+          46.32968936736385
+        ],
+        [
+          152.55897864699364,
+          46.33271686422328
+        ],
+        [
+          219.9036180973053,
+          46.33455855461458
+        ]
+      ],
+      "median_step_ms": 46.33271686422328,
+      "operations": 1780
+    },
+    "v2": {
+      "prefill_decode_ms": [
+        [
+          158.32989662885666,
+          47.44551742138962
+        ],
+        [
+          210.42611449956894,
+          47.448831998432674
+        ],
+        [
+          161.42825037240982,
+          47.44340556984147
+        ]
+      ],
+      "median_step_ms": 47.44551742138962,
+      "operations": 1837
+    },
+    "W-Chip eager": {
+      "prefill_decode_ms": [
+        [
+          177.3141659796238,
+          101.61946845861773
+        ],
+        [
+          226.93006694316864,
+          102.32378736448784
+        ],
+        [
+          238.71434479951859,
+          100.5844798249503
+        ]
+      ],
+      "median_step_ms": 101.61946845861773,
+      "operations": 8650
+    }
+  },
+  "remount": [
+    {
+      "exact": true,
+      "mount_s": 0.17914928495883942,
+      "first_request_s": 2.7574103325605392,
+      "resident_delta": 182633984,
+      "after_delta": 33554432
+    },
+    {
+      "exact": true,
+      "mount_s": 0.2084885537624359,
+      "first_request_s": 2.95693152025342,
+      "resident_delta": 149299200,
+      "after_delta": 0
+    },
+    {
+      "exact": true,
+      "mount_s": 0.16802936792373657,
+      "first_request_s": 2.7149891331791878,
+      "resident_delta": 149262336,
+      "after_delta": 0
+    },
+    {
+      "exact": true,
+      "mount_s": 0.20040247961878777,
+      "first_request_s": 2.8716471157968044,
+      "resident_delta": 149299200,
+      "after_delta": 0
+    }
+  ]
+}

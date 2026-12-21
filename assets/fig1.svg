@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="592" viewBox="0 0 1200 592">
 <rect x="0" y="0" width="1200" height="592" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
-<text x="18" y="37.52" text-anchor="start" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#102D46">A    One checkpoint, two residual subspaces</text>
+<text x="18" y="37.52" text-anchor="start" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#102D46">A    One model, two residual subspaces</text>
 <text x="1180" y="36.16" text-anchor="end" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#496278">64 layers   /   6,656 coordinates</text>
 <polyline points="16,58 1184,58" fill="none" stroke="#BDD0DD" stroke-width="2" stroke-dasharray="none"/>
 <rect x="20" y="200" width="185" height="103" rx="7" fill="#E9F3FF" stroke="#145EAA" stroke-width="2"/>
 <text x="112.5" y="245.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#145EAA">Token input</text>
 <text x="112.5" y="276.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">type, digits, ?</text>
 <rect x="254" y="86" width="700" height="335" rx="14" fill="#FFFFFF" stroke="#BDD0DD" stroke-width="2"/>
-<text x="604" y="124.84" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#102D46">Qwen3.5-27B  +  compiled arithmetic</text>
+<text x="604" y="124.84" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#102D46">Qwen3.5-27B  +  W-Chip  (16.09 MB)</text>
 <rect x="279" y="148" width="650" height="87" rx="7" fill="#E9F3FF" stroke="#145EAA" stroke-width="2"/>
-<text x="604.0" y="185.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#145EAA">Frozen language path   ·   5,120</text>
+<text x="604.0" y="185.34" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#145EAA">Host language path   ·   5,120</text>
 <text x="604.0" y="216.32" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#102D46">Embeddings, attention, GDN and MLP projections</text>
 <text x="604" y="268.48" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="400" fill="#496278">Shared RMSNorm denominator   /   compensated gain</text>
 <rect x="278" y="293" width="194" height="83" rx="7" fill="#FFF2E5" stroke="#AD4B10" stroke-width="2"/>

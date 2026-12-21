@@ -28,7 +28,7 @@ model = (
     .eval()
     .requires_grad_(False)
 )
-mount(model, folder / "W-Chip.safetensors")
+mount(model, folder / "W-Chip.safetensors", batches=(1, 4, 8, 16))
 print("loaded", flush=True)
 
 

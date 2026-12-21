@@ -1,0 +1,124 @@
+{
+  "baseline_long_roundtrip": {
+    "method": "roundtrip",
+    "n": 20,
+    "well_formed": 20,
+    "fields_right": 20,
+    "compiles_within_limit": 20,
+    "exact": 18,
+    "tokens_mean": 713.7,
+    "seconds_mean": 46.051,
+    "model_calls_mean": 30.9
+  },
+  "baseline_retry_direct": {
+    "method": "direct",
+    "n": 100,
+    "well_formed": 37,
+    "fields_right": 3,
+    "compiles_within_limit": 30,
+    "exact": 3,
+    "tokens_mean": 194.74,
+    "seconds_mean": 13.9266
+  },
+  "baseline_retry_loop": {
+    "method": "loop",
+    "n": 100,
+    "well_formed": 37,
+    "fields_right": 3,
+    "compiles_within_limit": 31,
+    "exact": 3,
+    "tokens_mean": 961.1,
+    "seconds_mean": 62.9195,
+    "rounds_mean": 4.88,
+    "solved_first_round": 3
+  },
+  "baseline_retry_script": {
+    "method": "script",
+    "n": 100,
+    "well_formed": 100,
+    "fields_right": 100,
+    "compiles_within_limit": 100,
+    "exact": 100,
+    "tokens_mean": 157.96,
+    "seconds_mean": 10.9559
+  },
+  "baseline_writer_direct": {
+    "method": "direct",
+    "n": 100,
+    "well_formed": 100,
+    "fields_right": 6,
+    "compiles_within_limit": 57,
+    "exact": 6,
+    "tokens_mean": 193.94,
+    "seconds_mean": 13.0778
+  },
+  "baseline_writer_loop": {
+    "method": "loop",
+    "n": 100,
+    "well_formed": 100,
+    "fields_right": 8,
+    "compiles_within_limit": 57,
+    "exact": 8,
+    "tokens_mean": 948.67,
+    "seconds_mean": 65.5227,
+    "rounds_mean": 4.72,
+    "solved_first_round": 6
+  },
+  "baseline_writer_roundtrip": {
+    "method": "roundtrip",
+    "n": 100,
+    "well_formed": 100,
+    "fields_right": 100,
+    "compiles_within_limit": 100,
+    "exact": 99,
+    "tokens_mean": 186.08,
+    "seconds_mean": 11.2821,
+    "model_calls_mean": 7.69
+  },
+  "baseline_writer_script": {
+    "method": "script",
+    "n": 100,
+    "well_formed": 100,
+    "fields_right": 100,
+    "compiles_within_limit": 100,
+    "exact": 99,
+    "tokens_mean": 185.08,
+    "seconds_mean": 11.961199999999998
+  },
+  "baseline_writer_think": {
+    "method": "think",
+    "n": 20,
+    "well_formed": 20,
+    "fields_right": 20,
+    "compiles_within_limit": 20,
+    "exact": 20,
+    "tokens_mean": 3610.5,
+    "seconds_mean": 236.125
+  },
+  "roundtrip_E108_writer_milestone_batch8": {
+    "requests": 96,
+    "batch": 8,
+    "well_formed": 96,
+    "fields_right": 96,
+    "compiles_within_limit": 96,
+    "exact": 95,
+    "seconds_per_request": 3.716,
+    "model_calls_per_request": 7.489583333333333,
+    "batched_rounds": 185,
+    "tokens_mean": 180.02083333333334,
+    "peak_GiB": 53.1
+  },
+  "roundtrip_E118_long_requests_batch4": {
+    "requests": 20,
+    "batch": 4,
+    "well_formed": 20,
+    "fields_right": 20,
+    "compiles_within_limit": 20,
+    "exact": 19,
+    "seconds_per_request": 18.458,
+    "model_calls_per_request": 30.95,
+    "batched_rounds": 155,
+    "tokens_mean": 714.05,
+    "peak_GiB": 52.9
+  }
+}
