@@ -15,8 +15,8 @@ A CUDA kernel has 99,999 bytes available. How much is left after declaring `shor
 Use a Linux environment with BF16 support and enough GPU memory for the full text model, cache and workspace. We measured 50.73 GiB peak allocation in the short-prompt test on one RTX PRO 6000 Blackwell Server Edition.
 
 ```bash
-git clone https://github.com/SUAT-lhy/in-weights-alu-review.git
-cd in-weights-alu-review
+git clone https://github.com/SUAT-lhy/in-weights-alu.git
+cd in-weights-alu
 python -m pip install -r requirements.txt
 python eval.py
 ```
